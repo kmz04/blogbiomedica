@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora Biomédica | Keila</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6; /* Gris muy suave, clínico */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- ENCABEZADO --- */
+        header {
+            background-color: #005f73; /* Azul profesional */
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; letter-spacing: 1px; }
+        p.subtitle { margin: 10px 0 0 0; font-style: italic; opacity: 0.9; }
+
+        /* --- NAVEGACIÓN (PESTAÑAS) --- */
+        nav {
+            background-color: #0a9396;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; /* Para que se adapte a celulares */
+            position: sticky;
+            top: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        /* Estilo de los botones del menú */
+        .tab-link {
+            background-color: inherit;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 15px 20px;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .tab-link:hover {
+            background-color: #94d2bd;
+            color: #005f73;
+        }
+
+        /* Pestaña activa */
+        .tab-link.active {
+            background-color: #e9d8a6;
+            color: #001219;
+            border-bottom: 4px solid #ee9b00;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1; 
+        }
+
+        /* Lógica para ocultar/mostrar pestañas */
+        .tab-content {
+            display: none; 
+            animation: fadeEffect 0.6s; 
+        }
+
+        @keyframes fadeEffect {
+            from {opacity: 0;}
+            to {opacity: 1;}
+        }
+
+        /* --- SECCIÓN INICIO --- */
+        .hero {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .profile-pic {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #0a9396;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        /* --- TARJETAS (GRID) --- */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .card-img {
+            width: 100%;
+            height: 200px;
+            background-color: #e9ecef;
+            object-fit: cover; /* Recorta la imagen para que llene el espacio */
+        }
+        
+        /* Estilo para los VIDEOS */
+        .card-video {
+            width: 100%;
+            height: 200px; /* Misma altura que las imágenes para uniformidad */
+            background: #000;
+            object-fit: contain; /* Ajusta el video sin recortarlo */
+        }
+
+        .card-content { padding: 20px; flex-grow: 1; }
+        .card-title { color: #005f73; margin-top: 0; font-size: 1.2rem; }
+
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background-color: #ee9b00;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* --- ESTILOS ESPECÍFICOS PARA REPORTE DE SS --- */
+        .report-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .report-section h3 { color: #005f73; border-bottom: 2px solid #e9d8a6; padding-bottom: 8px; margin-top: 25px; }
+        .report-section h3:first-child { margin-top: 0; }
+        .report-section h4 { color: #0a9396; margin-bottom: 5px; }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .stat-box {
+            background-color: #e0fbfc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #94d2bd;
+        }
+
+        .stat-number { display: block; font-size: 1.8rem; font-weight: bold; color: #005f73; }
+        .stat-label { font-size: 0.9rem; color: #555; }
+
+        ul.styled-list { list-style-type: none; padding-left: 0; }
+        ul.styled-list li { margin-bottom: 10px; padding-left: 20px; position: relative; }
+        ul.styled-list li::before {
+            content: "•";
+            color: #ee9b00;
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: absolute;
+            left: 0;
+            top: -2px;
+        }
+
+        /* --- ESTILOS PARA LOS MESES --- */
+        .month-section { margin-bottom: 40px; }
+        .month-header {
+            background-color: #005f73;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-left: 10px solid #e9d8a6;
+            display: flex;
+            align-items: center;
+        }
+        .month-header span { margin-right: 10px; }
+
+        /* --- ESTILOS DEL CARRUSEL (NUEVO) --- */
+        .carousel-container {
+            max-width: 800px;
+            position: relative;
+            margin: 40px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .mySlides {
+            display: none;
+        }
+
+        .mySlides img {
+            width: 100%;
+            height: 450px; /* Altura fija para uniformidad */
+            object-fit: cover;
+            vertical-align: middle;
+        }
+
+        /* Botones siguiente/anterior */
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0,0,0,0.3);
+            text-decoration: none;
+        }
+
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .prev:hover, .next:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        /* Texto descriptivo de la foto */
+        .text-caption {
+            color: #f2f2f2;
+            font-size: 16px;
+            padding: 15px;
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        /* Contador de foto (1/3) */
+        .numbertext {
+            color: #f2f2f2;
+            font-size: 12px;
+            padding: 8px 12px;
+            position: absolute;
+            top: 0;
+            background: rgba(0,0,0,0.5);
+            border-bottom-right-radius: 5px;
+        }
+
+        /* Animación suave */
+        .fade {
+            animation-name: fade;
+            animation-duration: 1.5s;
+        }
+
+        @keyframes fade {
+            from {opacity: .4} 
+            to {opacity: 1}
+        }
+
+        /* --- LISTA DE BIBLIOTECA --- */
+        .library-list { list-style: none; padding: 0; }
+        .library-item {
+            background: white;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-left: 5px solid #005f73;
+            border-radius: 4px;
+            display: flex;
+            flex-wrap: wrap; /* Para móviles */
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* --- FORMULARIO DE CONTACTO --- */
+        .contact-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #333;
+            color: white;
+            margin-top: auto;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Ingeniería Biomédica</h1>
+        <p class="subtitle">Trayectoría de Keila | UAQ</p>
+    </header>
+
+    <!-- MENÚ DE PESTAÑAS -->
+    <nav>
+        <button class="tab-link" onclick="openTab(event, 'Inicio')" id="defaultOpen">Inicio</button>
+        <button class="tab-link" onclick="openTab(event, 'ProyectosEscolares')">Proyectos Escolares</button>
+        <button class="tab-link" onclick="openTab(event, 'ServicioSocial')">Servicio Social</button>
+        <button class="tab-link" onclick="openTab(event, 'Visitas')">Visitas y Recorridos</button>
+        <button class="tab-link" onclick="openTab(event, 'Biblioteca')">Biblioteca</button>
+        <button class="tab-link" onclick="openTab(event, 'Contacto')">Contacto</button>
+    </nav>
+
+    <div class="container">
+        
+        <!-- ================= PESTAÑA 1: INICIO ================= -->
+        <div id="Inicio" class="tab-content">
+            <section class="hero">
+                <!-- FOTO DE PERFIL -->
+                <img src="perfil2.jpg" alt="Foto de perfil de Keila" class="profile-pic">
+                <h2 style="color: #005f73;">¡Hola! Soy Keila</h2>
+                <p style="font-size: 1.1rem; line-height: 1.6;">
+                    Bienvenidx a mi blog personal. Soy estudiante de <strong>Ingeniería Biomédica</strong> en la UAQ. <br><br>
+                    Este espacio está dedicado a documentar mi camino profesional, desde mis proyectos en el aula hasta mi experiencia real en el <strong>Hospital General de Querétaro</strong>. Aquí encontrarás reportes, fotos y videos sobre tecnología médica.
+                </p>
+            </section>
+        </div>
+
+        <!-- ================= PESTAÑA 2: PROYECTOS ESCOLARES ================= -->
+        <div id="ProyectosEscolares" class="tab-content">
+            <h2 style="color: #005f73; border-bottom: 2px solid #e9d8a6; padding-bottom: 10px;">Mis Proyectos Académicos</h2>
+            <div class="blog-grid">
+                <!-- Proyecto 1 -->
+                <article class="card"> 
+                    <img src="https://via.placeholder.com/400x200" alt="Arduino Pulse Sensor" class="card-img"> 
+                    <div class="card-content">
+                        <h3 class="card-title">Sensor de Pulso (Arduino)</h3>
+                        <p>Desarrollo de un fotopletismógrafo casero. Programación en C++ para visualizar la señal cardíaca en tiempo real.</p>
+                        <a href="#" class="btn">Ver código</a>
+                    </div>
+                </article>
+
+                <!-- Proyecto 2 -->
+                <article class="card">
+                    <img src="https://via.placeholder.com/400x200" alt="Diseño CAD" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Modelado 3D SolidWorks</h3>
+                        <p>Diseño e impresión 3D de una férula personalizada para rehabilitación de muñeca.</p>
+                        <a href="#" class="btn">Ver diseño</a>
+                    </div>
+                </article>
+
+                <!-- Proyecto 3 -->
+                <article class="card">
+                    <img src="https://via.placeholder.com/400x200" alt="Circuito EMG" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Amplificador EMG</h3>
+                        <p>Uso del amplificador de instrumentación AD620 para captar señales musculares del antebrazo.</p>
+                        <a href="#" class="btn">Ver circuito</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- ================= PESTAÑA 3: SERVICIO SOCIAL (INFORMACIÓN DETALLADA) ================= -->
+        <div id="ServicioSocial" class="tab-content">
+            
+            <!-- PARTE 1: INFORMACIÓN INSTITUCIONAL -->
+            <div class="report-section">
+                <h2 style="color: #005f73; text-align: center;">Mantenimiento Preventivo y Asistencia Técnica de Equipo Médico</h2>
+                <p style="text-align: center; font-style: italic;">Hospital General de Querétaro | Agosto - Enero</p>
+                
+                <!-- NUEVA IMAGEN DE FACHADA DEL HOSPITAL -->
+                <div style="text-align: center; margin: 20px 0;">
+                    <!-- REEMPLAZAR 'fachada_hospital.jpg' POR EL NOMBRE REAL DE TU FOTO -->
+                    <img src="HGQ.jpg" alt="Fachada del Hospital General de Querétaro" style="width: 100%; max-width: 800px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); object-fit: cover;">
+                </div>
+
+                <h3>📍 Descripción del Programa</h3>
+                <p><strong>Programa oficial:</strong> Mantenimiento Preventivo y Asistencia Técnica de Equipo Médico en la Unidad Hospitalaria.</p>
+                <p><strong>Comunidad atendida:</strong> Población del estado de Querétaro, específicamente ciudadanos sin seguridad social que dependen de esta unidad médica (aprox. 2 millones de personas).</p>
+
+                <h3>🚑 Problemática Atendida</h3>
+                <p>Mi trabajo en el departamento de Ingeniería Biomédica se enfoca en garantizar el buen funcionamiento de los equipos médicos. Dado que el hospital atiende a una población muy grande, es fundamental que los equipos cuenten con mantenimientos preventivos y cumplan con los estándares de seguridad. Mi labor contribuye a asegurar que la tecnología de salud funcione de manera segura y eficiente, garantizando la confiabilidad y eliminando los tiempos muertos.</p>
+
+                <h3>🎯 Objetivos Planteados</h3>
+                <ul class="styled-list">
+                    <li><strong>Objetivo General:</strong> Aplicar los conocimientos de mi formación teórica para obtener experiencias profesionales dirigidas, contribuyendo con vocación de servicio y compromiso social en la atención de la salud.</li>
+                    <li><strong>Objetivos Específicos:</strong> Aplicar normas y procedimientos técnicos para otorgar servicio preventivo y correctivo, además de potenciar mi currículum generando experiencia profesional.</li>
+                </ul>
+
+                <h3>🛠 Metodología Utilizada</h3>
+                <ul class="styled-list">
+                    <li><strong>Mantenimiento Técnico:</strong> Realización de preventivos y correctivos, así como verificación, ajuste y calibración.</li>
+                    <li><strong>Inspección y Monitoreo:</strong> Recorridos en áreas críticas para detección de fallas y evaluación de condiciones de operación.</li>
+                    <li><strong>Gestión y Soporte:</strong> Administración de inventarios, reportes, archivos y atención a usuarios finales (instalaciones y dudas).</li>
+                </ul>
+
+                <h3>👥 Impacto y Beneficiarios</h3>
+                <p>El Hospital General de Querétaro cuenta con una infraestructura considerable donde mi labor impacta directamente en la calidad del servicio:</p>
+                
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <span class="stat-number">120</span>
+                        <span class="stat-label">Camas Censables</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">11</span>
+                        <span class="stat-label">Salas de Cirugía</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">16</span>
+                        <span class="stat-label">Cubículos UCI</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">+1000</span>
+                        <span class="stat-label">Equipos Médicos</span>
+                    </div>
+                </div>
+
+                <p><strong>Beneficio a la comunidad:</strong></p>
+                <ul class="styled-list">
+                    <li><strong>Seguridad y Calidad:</strong> Garantizo que la tecnología funcione de manera segura, previniendo riesgos para los pacientes.</li>
+                    <li><strong>Optimización:</strong> Eliminación de tiempos muertos, incrementando la productividad y calidad del servicio de salud.</li>
+                </ul>
+
+                <h3>📊 Resultados e Intervención</h3>
+                <p>Mi intervención es una prestación de servicios profesionales que busca reciprocidad social. Los resultados se miden mediante evaluación de desempeño en productividad, eficiencia, responsabilidad e iniciativa para la solución de problemas.</p>
+            </div>
+
+            <hr style="border: 0; border-top: 2px dashed #ccc; margin: 40px 0;">
+
+            <!-- PARTE 2: BITÁCORA MENSUAL DE FOTOS Y VIDEOS -->
+            <h2 style="color: #005f73; padding-bottom: 10px; text-align: center;">📷 Bitácora de Actividades (Multimedia)</h2>
+
+            <!-- --- AGOSTO --- -->
+            <div class="month-section">
+                <div class="month-header"><span>📅</span> Agosto</div>
+                <div class="blog-grid">
+                    <article class="card">
+                        <img src="hemo.jpg" alt="Inducción" class="card-img">
+                        <div class="card-content">
+                            <h3 class="card-title">Sala de hemodinamia</h3>
+                            <p>Una sala de hemodinamia es un área hospitalaria estéril equipada con tecnología de fluoroscopía (rayos X de alta resolución) que permite visualizar en tiempo real el flujo sanguíneo y la estructura cardiovascular. Su función principal es realizar procedimientos mínimamente invasivos mediante el uso de catéteres, tanto para diagnosticar obstrucciones o anomalías como para tratarlas inmediatamente (por ejemplo, colocando stents o liberando arterias tapadas) sin necesidad de realizar una cirugía abierta.</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <video controls class="card-video">
+                            <source src="v1.mp4" type="video/mp4">
+                            Tu navegador no soporta videos.
+                        </video>
+                        <div class="card-content">
+                            <h3 class="card-title">Uso de electrocauterio </h3>
+                            <p>El electrocauterio es un instrumento quirúrgico que emplea corriente eléctrica de alta frecuencia para generar calor en su punta, sirviendo principalmente para cortar tejidos y coagular vasos sanguíneos de manera simultánea, lo cual permite realizar incisiones limpias y detener el sangrado durante las intervenciones médicas.</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <video controls class="card-video">
+                            <source src="ecg.mp4" type="video/mp4">
+                            Tu navegador no soporta videos.
+                        </video>
+                        <div class="card-content">
+                            <h3 class="card-title">Electrocardiograma (ECG)</h3>
+                            <p>El electrocardiograma (ECG) es una prueba diagnóstica que registra la actividad eléctrica del corazón a lo largo del tiempo mediante electrodos colocados en la piel. Este registro se presenta en forma de ondas que reflejan los diferentes eventos eléctricos durante el ciclo cardíaco, permitiendo identificar ritmos anormales, daños al músculo cardíaco y otras condiciones relacionadas con la salud del corazón. En el departamento de Ingeniería Biomédica se utilizan simuladores de calidad para poder realizar pruebas en este equipo y encontrar si existe alguna falla en su funcionamiento</p>
+                    </article>
+                </div>
+
+                
+            </div>
+
+            <!-- --- SEPTIEMBRE --- -->
+            <div class="month-section">
+                <div class="month-header"><span>📅</span> Septiembre</div>
+                <div class="blog-grid">
+                    <article class="card">
+                        <img src="qx.jpg" alt="Mantenimiento Preventivo" class="card-img">
+                        <div class="card-content">
+                            <h3 class="card-title">Recorrido por Quirófano</h3>
+                            <p>Recorrido por las salas de cirugía para realizar inspección visual  a los equipos médicos, asegurando su correcto funcionamiento antes de los procedimientos quirúrgicos.</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                        <img src="m1.jpg" alt="Mantenimiento correctivo a una selladora de bolsas para CEyE" class="card-img">
+                        <div class="card-content">
+                            <h3 class="card-title"> Mantenimiento correctivo a una selladora de bolsas para CEyE</h3>
+                            <p>Este tipo de equipo se utiliza para sellar bolsas de papel que contienen materiales estériles en el área de Central de Esterilización y Equipos y para este caso, el daño fue ocasionado por un mal uso del equipo, por lo que requirió de una reparación.</p>
+
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- --- OCTUBRE --- -->
+            <div class="month-section">
+                <div class="month-header"><span>📅</span> Octubre</div>
+                <div class="blog-grid">
+                    <article class="card">
+                        <img src="m2.jpg" alt="Mantenimiento preventivo" class="card-img">
+                        <div class="card-content">
+                            <h3 class="card-title">Mantenimiento preventivo de monitores de signos vitales</h3>
+                            <p>El mantenimiento preventivo incluye la limpieza, calibración y verificación del correcto funcionamiento de los monitores para asegurar mediciones precisas durante la atención al paciente.</p>
+                        </div>
+                    </article>
+                    <article class="card">
+                    <video controls class="card-video">
+                            <source src="v3.mp4" type="video/mp4">
+                            Tu navegador no soporta videos.
+                        </video>
+                        <div class="card-content">
+                            <h3 class="card-title">Calibración de un microscopio para neurocirugías </h3>
+                            <p>El electrocardiograma (ECG) es una prueba diagnóstica que registra la actividad eléctrica del corazón a lo largo del tiempo mediante electrodos colocados en la piel. Este registro se presenta en forma de ondas que reflejan los diferentes eventos eléctricos durante el ciclo cardíaco, permitiendo identificar ritmos anormales, daños al músculo cardíaco y otras condiciones relacionadas con la salud del corazón. En el departamento de Ingeniería Biomédica se utilizan simuladores de calidad para poder realizar pruebas en este equipo y encontrar si existe alguna falla en su funcionamiento</p>
+                    </article>
+                </div>
+            </div>
+
+            <!-- --- NOVIEMBRE --- -->
+            <div class="month-section">
+                <div class="month-header"><span>📅</span> Noviembre</div>
+                <div class="blog-grid">
+                    <article class="card">
+                        <video controls class="card-video">
+                            <source src="v4.mp4" type="video/mp4">
+                        </video>
+                        <div class="card-content">
+                            <h3 class="card-title"> Mantenimiento preventivo de ventiladores mecánicos.</h3>
+                            <p> El mantenimiento preventivo de este equipo consiste en revisar y limpiar los componentes internos, verificar el correcto funcionamiento de los sensores y alarmas, y calibrar los parámetros para asegurar un soporte respiratorio adecuado al paciente.</p>
+                        </div>
+                    </article>
+                     <article class="card">
+                        <video controls class="card-video">
+                            <source src="v5.mp4" type="video/mp4">
+                        </video>
+                        <div class="card-content">
+                            <h3 class="card-title">Inspección visual de máquina de anestesia.</h3>
+                            <p>Las máquinas de anestesia requieren una inspección visual cuidadosa para detectar posibles fugas, desgaste en las mangueras y conexiones, y asegurar que todos los controles funcionen correctamente para garantizar la seguridad del paciente durante la cirugía.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- PARTE 3: CARRUSEL DE FOTOS FINAL (ACTUALIZADO 10 FOTOS) -->
+            <hr style="border: 0; border-top: 2px dashed #ccc; margin: 40px 0;">
+            <h2 style="color: #005f73; text-align: center;">📸 Galería de Momentos Adicionales</h2>
+            
+            <div class="carousel-container">
+                <!-- Slide 1 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">1 / 10</div>
+                    <img src="tomo.jpg" style="width:100%">
+                    <div class="text-caption">Tomógrafo</div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">2 / 10</div>
+                    <img src="ebio.jpg"width:100%">
+                    <div class="text-caption">Equipo de biomédica semestre 2025-2</div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">3 / 10</div>
+                    <img src="m5.jpg" style="width:100%">
+                    <div class="text-caption">Pruebas de funcionamiento en ECG</div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">4 / 10</div>
+                    <img src="e4.jpg" style="width:100%">
+                    <div class="text-caption">Amiga nueva:)</div>
+                </div>
+
+                <!-- Slide 5 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">5 / 10</div>
+                    <img src="cv.jpg" style="width:100%">
+                    <div class="text-caption">Capacitación de ventiladores</div>
+                </div>
+
+                <!-- Slide 6 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">6 / 10</div>
+                    <img src="PA.jpg" style="width:100%">
+                    <div class="text-caption">Componentes de una autoclave</div>
+                </div>
+
+                <!-- Slide 7 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">7 / 10</div>
+                    <img src="rx.jpg" style="width:100%">
+                    <div class="text-caption"> Uso de chalecos y collares plomados para uso de arcos en C.</div>
+                </div>
+
+                <!-- Slide 8 -->
+                <div class="mySlides fade">
+                    <div class="numbertext">8 / 10</div>
+                    <img src="ph.jpg" style="width:100%">
+                    <div class="text-caption"> Cateterismo en sala de hemodinamia</div>
+                </div>
+
+               x
+
+                <!-- Botones flechas -->
+                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                <a class="next" onclick="plusSlides(1)">&#10095;</a>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 4: VISITAS Y RECORRIDOS ================= -->
+        <div id="Visitas" class="tab-content">
+            <h2 style="color: #005f73; border-bottom: 2px solid #e9d8a6; padding-bottom: 10px;">Visitas Técnicas</h2>
+            <div class="blog-grid">
+                
+                <article class="card">
+                    <img src="https://via.placeholder.com/400x200" alt="Resonancia Magnética" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Área de Imagenología</h3>
+                        <p>Visita al resonador magnético. Aprendimos sobre el sistema de enfriamiento (Helio líquido) y la Jaula de Faraday.</p>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <img src="https://via.placeholder.com/400x200" alt="Laboratorio Clínico" class="card-img">
+                    <div class="card-content">
+                        <h3 class="card-title">Laboratorio Clínico Automatizado</h3>
+                        <p>Recorrido para conocer los analizadores de química sanguínea y las centrífugas de alta velocidad.</p>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+
+        <!-- ================= PESTAÑA 5: BIBLIOTECA ================= -->
+        <div id="Biblioteca" class="tab-content">
+            <h2 style="color: #005f73; border-bottom: 2px solid #e9d8a6; padding-bottom: 10px;">Biblioteca Digital</h2>
+            <p>Recopilación de documentos y manuales importantes.</p>
+            
+            <ul class="library-list">
+                <li class="library-item">
+                    <div>
+                        <strong>Manual de Seguridad Eléctrica Hospitalaria</strong><br>
+                        <small>Normativa IEC 60601-1</small>
+                    </div>
+                    <!-- CAMBIO: Quitamos 'download', pusimos target="_blank" y cambiamos el texto -->
+                    <a href="manual_seguridad.pdf" target="_blank" class="btn" style="margin-top:0; background-color:#0a9396;">Ver Online</a>
+                </li>
+                <li class="library-item">
+                    <div>
+                        <strong>Datasheet Amplificador AD620</strong><br>
+                        <small>Especificaciones técnicas para proyectos</small>
+                    </div>
+                    <!-- Este ya servía online, lo dejamos igual -->
+                    <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/AD620.pdf" target="_blank" class="btn" style="margin-top:0; background-color:#0a9396;">Ver Online</a>
+                </li>
+                <li class="library-item">
+                    <div>
+                        <strong>Anatomía y Fisiología para Ingenieros</strong><br>
+                        <small>Resumen de sistemas cardiovascular y respiratorio</small>
+                    </div>
+                    <!-- CAMBIO: Aseguramos target="_blank" y unificamos el texto a "Ver Online" -->
+                    <a href="anatomia_resumen.pdf" target="_blank" class="btn" style="margin-top:0; background-color:#0a9396;">Ver Online</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ================= PESTAÑA 6: CONTACTO ================= -->
+        <div id="Contacto" class="tab-content">
+            <h2 style="text-align: center; color: #005f73;">Contáctame</h2>
+            <div class="contact-form">
+                <form>
+                    <label>Nombre Completo:</label>
+                    <input type="text" placeholder="Escribe tu nombre aquí">
+                    
+                    <label>Correo Electrónico:</label>
+                    <input type="email" placeholder="ejemplo@correo.com">
+                    
+                    <label>Mensaje:</label>
+                    <textarea rows="5" placeholder="¿Tienes alguna duda sobre la carrera o quieres colaborar?"></textarea>
+                    
+                    <button type="button" class="btn" style="width: 100%; border: none; cursor: pointer; padding: 12px;">Enviar Mensaje</button>
+                </form>
+                <p style="text-align: center; margin-top: 20px; color: #666;">
+                    También puedes encontrarme en la Facultad de Ingeniería UAQ 🦅
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Bitácora Biomédica Keila | Futura Ingeniera</p>
+    </footer>
+
+    <!-- JAVASCRIPT PARA LAS PESTAÑAS Y EL CARRUSEL -->
+    <script>
+        // --- FUNCIÓN DE PESTAÑAS ---
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-link");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // --- LÓGICA DEL CARRUSEL ---
+        let slideIndex = 1;
+        
+        // Llamamos a la función para mostrar la primera foto
+        showSlides(slideIndex);
+
+        // Control siguiente/anterior
+        function plusSlides(n) {
+            showSlides(slideIndex += n);
+        }
+
+        // Mostrar slide específica
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("mySlides");
+            
+            if (slides.length === 0) return; // Evita errores si no hay slides
+
+            if (n > slides.length) {slideIndex = 1}    
+            if (n < 1) {slideIndex = slides.length}
+            
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";  
+            }
+            slides[slideIndex-1].style.display = "block";  
+        }
+
+        // Simular clic en la primera pestaña al cargar
+        document.getElementById("defaultOpen").click();
+    </script>
+
+</body>
+</html>
